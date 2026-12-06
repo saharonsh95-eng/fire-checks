@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#c62828"/>
+  <g transform="translate(0 -30)">
+  <!-- כבאית -->
+  <g fill="#fff">
+    <!-- סולם -->
+    <rect x="168" y="112" width="206" height="7" rx="3"/>
+    <rect x="168" y="132" width="206" height="7" rx="3"/>
+    <g>
+      <rect x="180" y="112" width="6" height="27"/><rect x="208" y="112" width="6" height="27"/>
+      <rect x="236" y="112" width="6" height="27"/><rect x="264" y="112" width="6" height="27"/>
+      <rect x="292" y="112" width="6" height="27"/><rect x="320" y="112" width="6" height="27"/>
+      <rect x="348" y="112" width="6" height="27"/>
+    </g>
+    <rect x="196" y="139" width="10" height="14"/><rect x="336" y="139" width="10" height="14"/>
+    <!-- גוף -->
+    <rect x="160" y="152" width="236" height="92" rx="8"/>
+    <!-- תא נהג -->
+    <path d="M96 244 V196 Q96 188 102 182 L122 160 Q127 155 134 155 H170 V244 Z"/>
+    <!-- צופר / אורות -->
+    <rect x="124" y="141" width="34" height="11" rx="4"/>
+    <!-- פגוש -->
+    <rect x="86" y="226" width="22" height="16" rx="4"/>
+  </g>
+  <!-- חלון וקווי תאים -->
+  <path d="M110 200 L130 176 H156 V204 H110 Z" fill="#c62828"/>
+  <rect x="163" y="160" width="5" height="78" fill="#c62828"/>
+  <rect x="240" y="162" width="4" height="72" rx="2" fill="#c62828"/>
+  <rect x="316" y="162" width="4" height="72" rx="2" fill="#c62828"/>
+  <!-- גלגלים -->
+  <g>
+    <circle cx="142" cy="248" r="31" fill="#c62828"/><circle cx="142" cy="248" r="24" fill="#fff"/><circle cx="142" cy="248" r="9" fill="#c62828"/>
+    <circle cx="298" cy="248" r="31" fill="#c62828"/><circle cx="298" cy="248" r="24" fill="#fff"/><circle cx="298" cy="248" r="9" fill="#c62828"/>
+    <circle cx="356" cy="248" r="31" fill="#c62828"/><circle cx="356" cy="248" r="24" fill="#fff"/><circle cx="356" cy="248" r="9" fill="#c62828"/>
+  </g>
+
+  <!-- איקס: פטיש ומברג -->
+  <g transform="translate(256 392) scale(0.98)" fill="#fff" stroke="#c62828" stroke-width="10" paint-order="stroke" stroke-linejoin="round">
+    <!-- מברג -->
+    <g transform="rotate(-45)">
+      <rect x="-19" y="-100" width="38" height="78" rx="15"/>
+      <rect x="-11" y="-26" width="22" height="12" rx="2"/>
+      <rect x="-5.5" y="-16" width="11" height="92" rx="2"/>
+      <path d="M-5.5 74 H5.5 L3.5 96 H-3.5 Z"/>
+    </g>
+    <!-- פטיש -->
+    <g transform="rotate(45)">
+      <rect x="-10" y="-70" width="20" height="168" rx="9"/>
+      <path d="M-62 -98 L-46 -106 H36 Q52 -106 52 -90 V-84 Q52 -68 36 -68 H-46 L-62 -76 Z"/>
+          </g>
+  </g>
+  </g>
+</svg>
