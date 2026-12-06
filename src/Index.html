@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --red:#c62828; --green:#2e7d32; --gray:#757575; --line:#e0e0e0; --bg:#f4f4f4; }
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; margin:0; background:var(--bg); color:#212121; font-size:16px; }
+  header { background:var(--red); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  header h1 { font-size:19px; margin:0; }
+  header button { background:transparent; border:1px solid rgba(255,255,255,.8); color:#fff; border-radius:8px; padding:6px 12px; font-size:14px; }
+  main { padding:14px; max-width:960px; margin:0 auto; }
+  .card { background:#fff; border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  h2 { font-size:18px; margin:0 0 8px; }
+  h3 { font-size:17px; margin:0 0 8px; }
+  label { display:block; font-weight:600; margin-bottom:6px; }
+  input { width:100%; font-size:18px; padding:12px; border:1px solid #bdbdbd; border-radius:10px; }
+  button.primary { background:var(--red); color:#fff; border:0; border-radius:10px; padding:12px 18px; font-size:16px; font-weight:600; white-space:nowrap; }
+  button.primary:disabled { opacity:.5; }
+  button.full { width:100%; margin-top:10px; }
+  button.station { font-size:18px; padding:16px; }
+  button.link { background:none; border:0; color:var(--gray); text-decoration:underline; font-size:14px; padding:8px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  .row:first-of-type { border-top:0; }
+  .row.done b { color:var(--green); }
+  .muted { color:var(--gray); font-size:14px; margin-top:2px; }
+  .err { color:var(--red); font-weight:600; margin:8px 0 0; }
+  .err:empty { display:none; }
+  td[data-tip] { cursor:pointer; }
+  .summary { display:flex; gap:10px; }
+  .summary .box { flex:1; text-align:center; background:#fff; border-radius:12px; padding:12px; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  .summary .num { font-size:26px; font-weight:700; }
+  .ok { color:var(--green); } .bad { color:var(--red); }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { padding:7px 5px; text-align:center; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--gray); font-weight:600; font-size:12px; }
+  td.veh { font-weight:700; text-align:right; }
+  th.sep2, td.sep2 { border-left:2px solid #bdbdbd; }
+  th.wk, td.wk { background:#fafafa; }
+  td.na { color:#bdbdbd; }
+  tr.grp td { text-align:right; font-weight:700; color:var(--red); background:#fff5f5; padding-top:10px; }
+  .tabs { display:flex; gap:8px; margin-bottom:12px; }
+  .tabs .tab { flex:1; padding:12px; font-size:16px; font-weight:600; border-radius:10px; border:2px solid var(--red); background:#fff; color:var(--red); }
+  .tabs .tab.on { background:var(--red); color:#fff; }
+  button.secondary { background:#fff; color:var(--red); border:2px solid var(--red); border-radius:10px; padding:10px 16px; font-size:16px; font-weight:600; white-space:nowrap; }
+  button.big { padding:16px; font-size:18px; margin-top:14px; }
+  .warn { color:#e65100; font-weight:600; font-size:14px; }
+  .ok { color:var(--green); }
+  .status { border-radius:12px; padding:16px; margin-bottom:12px; text-align:center; font-size:20px; font-weight:700; }
+  .status.ok { background:#e8f5e9; color:var(--green); }
+  .status.bad { background:#fff3e0; color:#e65100; }
+  .status .small { font-size:14px; font-weight:400; margin-top:4px; color:#555; }
+  .card.note { position:relative; border-right:4px solid #e65100; padding-left:40px; }
+  .card.note .x { position:absolute; left:8px; top:8px; background:none; border:0; font-size:18px; color:var(--gray); padding:6px; }
+  select, textarea { width:100%; font-size:16px; padding:10px; border:1px solid #bdbdbd; border-radius:10px; margin-bottom:12px; background:#fff; font-family:inherit; }
+  .chk { display:flex; align-items:center; gap:8px; font-weight:600; margin-bottom:8px; }
+  .chk input { width:22px; height:22px; }
+  .btns { display:flex; gap:10px; align-items:center; }
+  details summary { font-weight:600; cursor:pointer; }
+  details .topic { font-weight:700; margin-top:10px; color:var(--red); }
+  details ul { margin:4px 0; padding-right:20px; font-size:14px; }
+  .card.file { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  h3.day { margin:16px 4px 8px; color:var(--gray); font-size:15px; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#323232; color:#fff; padding:12px 20px; border-radius:24px; font-weight:600; z-index:9; }
+  .badge { display:inline-block; min-width:22px; padding:1px 6px; border-radius:11px; background:#ffd54f; color:#212121; font-size:13px; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .loading { text-align:center; color:var(--gray); padding:40px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">בדיקות רכבים</h1>
+  <button id="logout" hidden>יציאה</button>
+</header>
+<main id="app"><div class="loading">טוען…</div></main>
+
+<script>
+  // כשהכלי פתוח בתוך דף הפתיחה (GitHub), הקוד והשם נשמרים גם שם,
+  // כי באייפון זיכרון של חלון פנימי נמחק כשסוגרים את האפליקציה.
+  var LAUNCHER_ORIGIN = 'https://saharonsh95-eng.github.io';
+  var inLauncher = false;
+  try { inLauncher = window.top !== window.self; } catch (e) { inLauncher = true; }
+  function tellLauncher(msg) {
+    if (!inLauncher) return;
+    try { window.top.postMessage(msg, LAUNCHER_ORIGIN); } catch (e) {}
+  }
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+      tellLauncher({ fc: 'save', key: k, value: v });
+    },
+    del: function (k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+      tellLauncher({ fc: 'clear', key: k });
+    }
+  };
+  function askLauncher(timeoutMs) {
+    return new Promise(function (res) {
+      if (!inLauncher) return res(null);
+      var done = false;
+      function onMsg(ev) {
+        if (ev.origin !== LAUNCHER_ORIGIN || !ev.data || ev.data.fc !== 'data') return;
+        done = true; window.removeEventListener('message', onMsg); res(ev.data);
+      }
+      window.addEventListener('message', onMsg);
+      try { window.top.postMessage({ fc: 'hello' }, LAUNCHER_ORIGIN); } catch (e) {}
+      setTimeout(function () { if (!done) { window.removeEventListener('message', onMsg); res(null); } }, timeoutMs);
+    });
+  }
+  var mem = {};
+  function getCode() { return mem.code || store.get('code'); }
+
+  var app = document.getElementById('app');
+  var titleEl = document.getElementById('title');
+  var logoutBtn = document.getElementById('logout');
+
+  function call(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (res, rej) {
+      var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
+      r[fn].apply(r, args);
+    });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function errMsg(e) { return (e && e.message) ? e.message : String(e); }
+  var DAYS = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+  function dayLabel(key) {
+    var d = new Date(key + 'T12:00:00Z');
+    return DAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + '/' + (d.getUTCMonth() + 1);
+  }
+  function shortDate(key) { var p = key.split('-'); return Number(p[2]) + '/' + Number(p[1]); }
+
+  /* ---------- כניסה ---------- */
+  function showLogin(msg) {
+    titleEl.textContent = 'בדיקות רכבים';
+    logoutBtn.hidden = true;
+    app.innerHTML = '<div class="loading">טוען…</div>';
+    call('apiStations').then(function (names) {
+      var h = '<div class="card"><h2>בחירת תחנה</h2>' +
+        (msg ? '<p class="err">' + esc(msg) + '</p>' : '');
+      names.forEach(function (n) {
+        h += '<button class="primary full station" data-n="' + esc(n) + '">' + esc(n) + '</button>';
+      });
+      h += '</div><p style="text-align:center"><button id="adminLink" class="link">כניסת מנהל</button></p>';
+      app.innerHTML = h;
+      Array.prototype.forEach.call(app.querySelectorAll('button.station'), function (b) {
+        b.onclick = function () { login(b.getAttribute('data-n')); };
+      });
+      document.getElementById('adminLink').onclick = function () { showAdminLogin(); };
+    }).catch(function (e) {
+      app.innerHTML = '<div class="card"><p class="err">' + esc(errMsg(e)) + '</p>' +
+        '<button id="retry" class="primary full">נסו שוב</button></div>';
+      document.getElementById('retry').onclick = function () { showLogin(); };
+    });
+  }
+
+  function showAdminLogin(msg) {
+    titleEl.textContent = 'כניסת מנהל';
+    logoutBtn.hidden = true;
+    app.innerHTML =
+      '<div class="card"><h2>כניסת מנהל</h2>' +
+      '<label for="code">קוד מנהל</label>' +
+      '<input id="code" type="password" inputmode="numeric" autocomplete="off">' +
+      '<button id="go" class="primary full">כניסה</button>' +
+      '<p class="err">' + esc(msg || '') + '</p></div>' +
+      '<p style="text-align:center"><button id="back" class="link">חזרה לבחירת תחנה</button></p>';
+    var inp = document.getElementById('code');
+    var go = function () { if (inp.value.trim()) login(inp.value.trim(), true); };
+    document.getElementById('go').onclick = go;
+    document.getElementById('back').onclick = function () { showLogin(); };
+    inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    inp.focus();
+  }
+
+  function login(code, fromAdminForm) {
+    app.innerHTML = '<div class="loading">טוען…</div>';
+    call('apiLogin', code).then(function (r) {
+      mem.code = code; store.set('code', code);
+      logoutBtn.hidden = false;
+      logoutBtn.textContent = r.role === 'admin' ? 'יציאה' : 'החלפת תחנה';
+      if (r.role === 'admin') renderAdmin(r.dashboard); else renderStation(r.status);
+    }).catch(function (e) {
+      var m = errMsg(e);
+      if (m.indexOf('קוד שגוי') >= 0) {
+        store.del('code'); mem.code = null;
+        if (fromAdminForm) showAdminLogin(m); else showLogin();
+      } else showRetry(m);
+    });
+  }
+
+  function showRetry(m) {
+    app.innerHTML = '<div class="card"><p class="err">' + esc(m) + '</p>' +
+      '<button id="retry" class="primary full">נסו שוב</button></div>';
+    document.getElementById('retry').onclick = function () { login(getCode()); };
+  }
+
+  logoutBtn.onclick = function () {
+    store.del('code'); mem.code = null; showLogin();
+  };
+
+  /* ---------- מסך תחנה ---------- */
+  function renderStation(s) {
+    mem.status = s;
+    titleEl.textContent = s.station;
+    var name = store.get('name') || mem.name || '';
+    var h = '<div class="card"><label for="name">שם הממלא</label>' +
+      '<input id="name" value="' + esc(name) + '" placeholder="שם מלא" autocomplete="name">' +
+      '<p class="err" id="nameErr"></p></div>';
+    var cars = s.vehicles.filter(function (v) { return !v.trailer; });
+    var trailers = s.vehicles.filter(function (v) { return v.trailer; });
+    var tab = (trailers.length && mem.tab === 'trailers') ? 'trailers' : 'cars';
+    if (trailers.length) {
+      var pending = function (list) {
+        return list.filter(function (v) { return v.trailer ? !v.weekly : !v.daily; }).length;
+      };
+      var tabBtn = function (id, label, list) {
+        var n = pending(list);
+        return '<button class="tab' + (tab === id ? ' on' : '') + '" data-tab="' + id + '">' + label +
+          (n ? ' <span class="badge">' + n + '</span>' : ' ✔') + '</button>';
+      };
+      h += '<div class="tabs">' + tabBtn('cars', 'רכבים', cars) + tabBtn('trailers', 'נגררים', trailers) + '</div>';
+    }
+    (tab === 'trailers' ? trailers : cars).forEach(function (v) {
+      h += '<div class="card"><h3>' + esc(unitLabel(v.vehicle)) + '</h3>' +
+        (v.trailer ? '' : row(v.vehicle, 'daily', 'בדיקה יומית', v.daily, false)) +
+        row(v.vehicle, 'weekly', 'טיפול שבועי', v.weekly, true) + '</div>';
+    });
+    h += '<p class="muted">היום ' + dayLabel(s.today) + ' · השבוע התחיל ב-' + dayLabel(s.weekStart) + '</p>' +
+      '<button id="filesBtn" class="secondary full">📄 טפסים להורדה (למחשב)</button>';
+    app.innerHTML = h;
+
+    var nameInp = document.getElementById('name');
+    nameInp.oninput = function () { mem.name = nameInp.value; store.set('name', nameInp.value); };
+
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-act]'), function (b) {
+      b.onclick = function () { act(b); };
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-tab]'), function (b) {
+      b.onclick = function () { mem.tab = b.getAttribute('data-tab'); renderStation(s); window.scrollTo(0, 0); };
+    });
+    document.getElementById('filesBtn').onclick = openFiles;
+  }
+
+  function unitLabel(v) { return /^\d+$/.test(v) ? 'רכב ' + v : v; }
+
+  function row(vehicle, type, label, st, showDate) {
+    var attrs = ' data-v="' + esc(vehicle) + '" data-t="' + type + '"';
+    if (st) {
+      var warn = st.faults ? ' <span class="warn">⚠️ ' + st.faults + (st.faults === 1 ? ' תקלה' : ' תקלות') + '</span>' : '';
+      return '<div class="row done"><div><b>✅ ' + label + '</b>' + warn +
+        '<div class="muted">' + (showDate ? dayLabel(st.date) + ' ' : '') + esc(st.time) + ' · ' + esc(st.name) + '</div></div>' +
+        '<button class="link" data-act="undo"' + attrs + '>ביטול</button></div>';
+    }
+    return '<div class="row"><div><b>⬜ ' + label + '</b>' +
+      '<div class="muted">' + (type === 'weekly' ? 'טרם מולא השבוע' : 'טרם מולא היום') + '</div></div>' +
+      '<button class="primary" data-act="form"' + attrs + '>מילוי טופס</button></div>';
+  }
+
+  function act(b) {
+    var v = b.getAttribute('data-v'), t = b.getAttribute('data-t'), a = b.getAttribute('data-act');
+    if (a === 'form') {
+      var name = document.getElementById('name').value.trim();
+      if (!name) {
+        document.getElementById('nameErr').textContent = 'יש להזין שם לפני מילוי הטופס';
+        document.getElementById('name').focus();
+        return;
+      }
+      mem.name = name; store.set('name', name);
+      openForm(v, t);
+      return;
+    }
+    if (!confirm('לבטל את הטופס של ' + unitLabel(v) + '? הקובץ שנוצר יימחק.')) return;
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-act]'), function (x) { x.disabled = true; });
+    b.textContent = '…';
+    call('apiUndo', getCode(), v, t).then(renderStation).catch(function (e) { alert(errMsg(e)); login(getCode()); });
+  }
+
+  function toast(msg) {
+    var el = document.createElement('div');
+    el.className = 'toast'; el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 3500);
+  }
+
+  /* ---------- מילוי טופס ---------- */
+  function openForm(vehicle, type) {
+    app.innerHTML = '<div class="loading">טוען טופס…</div>';
+    window.scrollTo(0, 0);
+    call('apiForm', getCode(), vehicle, type).then(function (def) {
+      mem.form = { def: def, notes: [], adding: false };
+      renderForm();
+    }).catch(function (e) { alert(errMsg(e)); renderStation(mem.status); });
+  }
+
+  function formLines(def) {
+    var all = [];
+    def.topics.forEach(function (tp, ti) {
+      tp.lines.forEach(function (l, li) { all.push({ ti: ti, li: li, k: l.k, t: l.t, topic: tp.name }); });
+    });
+    return all;
+  }
+
+  function short(t, n) { t = String(t); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+
+  function renderForm() {
+    var f = mem.form, def = f.def, total = formLines(def).length;
+    titleEl.textContent = unitLabel(def.vehicle);
+    var h = '<div class="card"><h2>' + esc(def.title) + ' – ' + esc(unitLabel(def.vehicle)) + '</h2>' +
+      '<div class="muted">ממלא: ' + esc(mem.name || '') + ' · ' + total + ' סעיפים</div></div>';
+
+    if (!f.notes.length) {
+      h += '<div class="status ok">✔ הכל תקין<div class="small">בשליחה כל ' + total + ' הסעיפים יסומנו בווי</div></div>';
+    } else {
+      h += '<div class="status bad">⚠️ ' + f.notes.length + (f.notes.length === 1 ? ' תקלה' : ' תקלות') +
+        '<div class="small">כל שאר הסעיפים יסומנו תקין</div></div>';
+      f.notes.forEach(function (n, i) {
+        h += '<div class="card note"><button class="x" data-del="' + i + '" aria-label="מחיקה">✕</button>' +
+          '<div class="muted">' + esc(n.topic) + (n.multi ? ' › ' + esc(short(n.line, 60)) : '') + '</div>' +
+          '<div>' + esc(n.text) + '</div>' +
+          (def.kind === 'daily' ? '<div class="muted">הועבר ללפיד: ' + (n.lapid ? 'כן' : 'לא') + '</div>' : '') +
+          '</div>';
+      });
+    }
+
+    if (f.adding) {
+      h += '<div class="card add"><h3>תקלה / הערה</h3>' +
+        '<label for="topic">נושא</label><select id="topic">' +
+        def.topics.map(function (tp, i) { return '<option value="' + i + '">' + esc(tp.name) + '</option>'; }).join('') +
+        '</select><div id="lineWrap"></div>' +
+        '<label for="ntext">מה הבעיה?</label><textarea id="ntext" rows="3" maxlength="300" placeholder="תיאור קצר של התקלה"></textarea>' +
+        (def.kind === 'daily' ? '<label class="chk"><input type="checkbox" id="lapid"> הועבר ללפיד</label>' : '') +
+        '<p class="err" id="addErr"></p>' +
+        '<div class="btns"><button id="addOk" class="primary">הוספה</button><button id="addCancel" class="link">ביטול</button></div></div>';
+    } else {
+      h += '<button id="addBtn" class="secondary full">＋ הוספת תקלה / הערה</button>';
+    }
+
+    h += '<details class="card"><summary>📋 סעיפי הטופס (לעיון)</summary>' +
+      def.topics.map(function (tp) {
+        return '<div class="topic">' + esc(tp.name) + '</div><ul>' +
+          tp.lines.map(function (l) { return '<li>' + esc(l.t) + '</li>'; }).join('') + '</ul>';
+      }).join('') + '</details>';
+
+    h += '<button id="send" class="primary full big">שליחה ושמירת הטופס</button>' +
+      '<p style="text-align:center"><button id="back" class="link">חזרה בלי לשמור</button></p>';
+    app.innerHTML = h;
+
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-del]'), function (b) {
+      b.onclick = function () { f.notes.splice(Number(b.getAttribute('data-del')), 1); renderForm(); };
+    });
+    document.getElementById('back').onclick = function () {
+      if (f.notes.length && !confirm('לצאת בלי לשמור? התקלות שרשמת יימחקו.')) return;
+      renderStation(mem.status);
+    };
+    document.getElementById('send').onclick = submitForm;
+
+    if (f.adding) {
+      var topicSel = document.getElementById('topic');
+      var drawLines = function () {
+        var tp = def.topics[Number(topicSel.value)];
+        document.getElementById('lineWrap').innerHTML = tp.lines.length > 1
+          ? '<label for="line">סעיף</label><select id="line">' + tp.lines.map(function (l, i) {
+              return '<option value="' + i + '">' + esc(short(l.t, 70)) + '</option>';
+            }).join('') + '</select>'
+          : '';
+      };
+      topicSel.onchange = drawLines; drawLines();
+      document.getElementById('addCancel').onclick = function () { f.adding = false; renderForm(); };
+      document.getElementById('addOk').onclick = function () {
+        var text = document.getElementById('ntext').value.trim();
+        if (!text) { document.getElementById('addErr').textContent = 'יש לכתוב מה הבעיה'; return; }
+        var tp = def.topics[Number(topicSel.value)];
+        var lineSel = document.getElementById('line');
+        var line = tp.lines[lineSel ? Number(lineSel.value) : 0];
+        var lap = document.getElementById('lapid');
+        var note = { k: line.k, topic: tp.name, line: line.t, multi: tp.lines.length > 1, text: text, lapid: !!(lap && lap.checked) };
+        f.notes = f.notes.filter(function (n) { return n.k !== line.k; });
+        f.notes.push(note);
+        f.adding = false;
+        renderForm();
+      };
+      document.getElementById('ntext').focus();
+    } else {
+      document.getElementById('addBtn').onclick = function () { f.adding = true; renderForm(); };
+    }
+  }
+
+  function submitForm() {
+    var f = mem.form, def = f.def;
+    var msg = f.notes.length
+      ? 'לשלוח את הטופס עם ' + f.notes.length + (f.notes.length === 1 ? ' תקלה?' : ' תקלות?')
+      : 'לשלוח את הטופס? כל הסעיפים יסומנו תקין.';
+    if (!confirm(msg)) return;
+    app.innerHTML = '<div class="loading">יוצר את קובץ ה-Word ושומר…</div>';
+    var notes = f.notes.map(function (n) { return { k: n.k, text: n.text, lapid: n.lapid }; });
+    call('apiSubmit', getCode(), def.vehicle, def.type, mem.name || '', notes).then(function (st) {
+      mem.form = null;
+      renderStation(st);
+      window.scrollTo(0, 0);
+      toast('✅ הטופס נשמר');
+    }).catch(function (e) {
+      alert('השליחה נכשלה: ' + errMsg(e) + '\nהטופס לא נמחק – אפשר לנסות שוב.');
+      renderForm();
+    });
+  }
+
+  /* ---------- טפסים להורדה ---------- */
+  function openFiles() {
+    app.innerHTML = '<div class="loading">טוען…</div>';
+    window.scrollTo(0, 0);
+    call('apiFiles', getCode()).then(renderFiles).catch(function (e) { alert(errMsg(e)); renderStation(mem.status); });
+  }
+
+  function renderFiles(list) {
+    titleEl.textContent = 'טפסים להורדה';
+    var h = '<p><button id="back" class="link">→ חזרה</button></p>';
+    if (!list.length) h += '<div class="card muted">אין טפסים מהשבועיים האחרונים.</div>';
+    var lastDate = '';
+    list.forEach(function (x) {
+      if (x.date !== lastDate) { h += '<h3 class="day">' + dayLabel(x.date) + '</h3>'; lastDate = x.date; }
+      h += '<div class="card file"><div><b>' + esc(unitLabel(x.vehicle)) + '</b> · ' + (x.type === 'יומי' ? 'בדיקה יומית' : 'טיפול שבועי') +
+        (x.faults ? ' <span class="warn">⚠️ ' + x.faults + '</span>' : '') +
+        '<div class="muted">' + esc(x.time) + ' · ' + esc(x.name) + (x.downloaded ? ' · <span class="ok">הורד ✓</span>' : '') + '</div></div>' +
+        '<button class="' + (x.downloaded ? 'secondary' : 'primary') + '" data-file="' + esc(x.fileId) + '">הורדה</button></div>';
+    });
+    app.innerHTML = h;
+    document.getElementById('back').onclick = function () { renderStation(mem.status); };
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-file]'), function (b) {
+      b.onclick = function () { download(b); };
+    });
+  }
+
+  function download(b) {
+    var id = b.getAttribute('data-file');
+    b.disabled = true; b.textContent = '…';
+    call('apiDownload', getCode(), id).then(function (r) {
+      var bin = atob(r.b64), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = r.name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      b.disabled = false; b.className = 'secondary'; b.textContent = 'הורדה';
+      var m = b.parentNode.querySelector('.muted');
+      if (m && m.innerHTML.indexOf('הורד ✓') < 0) m.innerHTML += ' · <span class="ok">הורד ✓</span>';
+    }).catch(function (e) { alert(errMsg(e)); b.disabled = false; b.textContent = 'הורדה'; });
+  }
+
+  /* ---------- מסך מנהל ---------- */
+  function renderAdmin(d) {
+    titleEl.textContent = 'לוח מעקב';
+    var total = 0, totalDaily = 0, today = 0, week = 0;
+    d.stations.forEach(function (s) {
+      s.vehicles.forEach(function (v) {
+        total++; if (v.weekThis) week++;
+        if (!v.trailer) { totalDaily++; if (v.days[0]) today++; }
+      });
+    });
+
+    var h = '<div class="toolbar"><span class="muted">' + dayLabel(d.today) + '</span>' +
+      '<button id="refresh" class="link">רענון</button></div>' +
+      '<div class="summary">' +
+      box('בדיקה יומית היום', today, totalDaily) +
+      box('טיפול שבועי השבוע', week, total) + '</div><br>';
+
+    d.stations.forEach(function (s) {
+      h += '<div class="card"><h3>' + esc(s.name) + '</h3><div class="tablewrap"><table><thead><tr><th>רכב</th>' +
+        '<th class="wk">שבועי<br>השבוע</th><th class="wk sep2">שבועי<br>שעבר</th>';
+      d.days.forEach(function (k, i) { h += '<th>' + (i === 0 ? 'היום' : dayLabel(k)) + '</th>'; });
+      h += '</tr></thead><tbody>';
+      var trailerHeader = false;
+      s.vehicles.forEach(function (v) {
+        if (v.trailer && !trailerHeader) {
+          trailerHeader = true;
+          h += '<tr class="grp"><td colspan="' + (d.days.length + 3) + '">נגררים (טיפול שבועי בלבד)</td></tr>';
+        }
+        h += '<tr><td class="veh">' + esc(v.vehicle) + '</td>';
+        h += cell(v.weekThis, '⬜', 'wk', true);
+        h += d.prevWeekEnd < d.start ? '<td class="wk sep2 na">–</td>' : cell(v.weekPrev, '❌', 'wk sep2', true);
+        v.days.forEach(function (st, i) {
+          if (v.trailer || (!st && d.days[i] < d.start)) h += '<td class="na">–</td>';
+          else h += cell(st, i === 0 ? '⬜' : '❌');
+        });
+        h += '</tr>';
+      });
+      h += '</tbody></table></div></div>';
+    });
+    h += '<p class="muted">✅ מולא תקין · ⚠️ מולא עם תקלות · ❌ לא מולא · ⬜ עדיין לא סומן (היום / השבוע) · – לפני הפעלת הכלי. לחיצה על ✅ מציגה מי סימן ומתי.</p>';
+    app.innerHTML = h;
+
+    Array.prototype.forEach.call(app.querySelectorAll('td[data-tip]'), function (td) {
+      td.onclick = function () { alert(td.getAttribute('data-tip')); };
+    });
+    document.getElementById('refresh').onclick = function () {
+      app.innerHTML = '<div class="loading">טוען…</div>';
+      call('apiDashboard', getCode()).then(renderAdmin).catch(function (e) { showRetry(errMsg(e)); });
+    };
+  }
+
+  function box(label, n, total) {
+    var cls = n === total ? 'ok' : 'bad';
+    return '<div class="box"><div class="num ' + cls + '">' + n + '/' + total + '</div><div class="muted">' + label + '</div></div>';
+  }
+
+  function cell(st, emptyMark, extraClass, withDate) {
+    var cls = extraClass ? ' class="' + extraClass + '"' : '';
+    if (!st) return '<td' + cls + '>' + emptyMark + '</td>';
+    var tip = (withDate ? shortDate(st.date) + ' ' : '') + st.time + ' – ' + st.name +
+      (st.faults ? '\n⚠️ ' + st.notes : '');
+    return '<td' + cls + ' data-tip="' + esc(tip) + '">' + (st.faults ? '⚠️' : '✅') + '</td>';
+  }
+
+  /* ---------- התחלה ---------- */
+  if (getCode()) login(getCode());
+  else askLauncher(1500).then(function (d) {
+    if (d && d.name) mem.name = d.name;
+    if (d && d.code) login(d.code); else showLogin();
+  });
+</script>
+</body>
+</html>
