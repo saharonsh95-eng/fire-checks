@@ -21,5 +21,24 @@
 <body>
 <iframe src="https://script.google.com/macros/s/AKfycbyCMZraLuiI40Eb_ZwOs-GH4XxA4f74AiZCvKI-jbsJBjdP9FoujzAGo2gM8DgByMmG0g/exec"
         title="בדיקות רכבים" allow="clipboard-write"></iframe>
+<script>
+  // שומר את קוד התחנה ואת השם בזיכרון של דף הפתיחה (נשמר גם אחרי סגירת האפליקציה)
+  var ALLOWED = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+  var KEYS = { code: 'fc_code', name: 'fc_name' };
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  window.addEventListener('message', function (ev) {
+    if (!ALLOWED.test(ev.origin) || !ev.data || typeof ev.data !== 'object') return;
+    var d = ev.data, key = KEYS[d.key];
+    try {
+      if (d.fc === 'hello' && ev.source) {
+        ev.source.postMessage({ fc: 'data', code: get(KEYS.code), name: get(KEYS.name) }, ev.origin);
+      } else if (d.fc === 'save' && key) {
+        localStorage.setItem(key, String(d.value || '').slice(0, 60));
+      } else if (d.fc === 'clear' && key) {
+        localStorage.removeItem(key);
+      }
+    } catch (e) {}
+  });
+</script>
 </body>
 </html>
